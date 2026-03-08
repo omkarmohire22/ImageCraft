@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImageCraft - Professional Image Converter</title>
+    <meta name="description" content="Transform your images with professional conversion and editing tools">
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/dropzone.min.css" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p style="font-size: 1.125rem; margin-top: 1rem; text-align: center;">Processing your image...</p>
+    </div>
+
+    <div class="container">
+        <div class="content-wrapper">
+            <!-- Header Section -->
+            <header class="header">
+                <h1>🎨 ImageCraft</h1>
+                <p class="subtitle">Professional Image Converter & Editor</p>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Upload Section -->
+                <section class="upload-section">
+                    <div id="dropzone" class="dropzone-container">
+                        <div class="dropzone-content">
+                            <div class="upload-icon">📁</div>
+                            <h3>Drop your image here</h3>
+                            <p>or click to browse your files</p>
+                            <div class="supported-formats">
+                                <span>PNG, JPG, JPEG, GIF, BMP, TIFF, WebP • Max 16MB</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="file-preview" class="file-preview" style="display: none;"></div>
+                </section>
+
+                <!-- Options Panel -->
+                <section class="options-section" id="options-section" style="display: none;">
+                    <h2>⚙️ Conversion & Editing Options</h2>
+                    
+                    <div class="options-grid">
+                        <!-- Format Options -->
+                        <div class="option-group">
+                            <label for="output-format">📄 Output Format</label>
+                            <select id="output-format" class="form-control">
+                                <option value="jpeg">JPEG (Maximum Compatibility)</option>
+                                <option value="png">PNG (Lossless)</option>
+                                <option value="webp">WebP (Modern & Efficient)</option>
+                                <option value="bmp">BMP (Bitmap)</option>
+                                <option value="tiff">TIFF (Professional)</option>
+                            </select>
+                        </div>
+
+                        <!-- Quality Options -->
+                        <div class="option-group">
+                            <label for="quality">⚙️ Quality (1-100)</label>
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <input type="range" id="quality" min="1" max="100" value="85" class="form-range" style="flex: 1;">
+                                <span class="range-value" id="quality-value">85</span>
+                            </div>
+                        </div>
+
+                        <!-- Dimensions -->
+                        <div class="option-group">
+                            <label for="width">📏 Width (pixels)</label>
+                            <input type="number" id="width" placeholder="Keep original" class="form-control" min="1">
+                        </div>
+
+                        <div class="option-group">
+                            <label for="height">📏 Height (pixels)</label>
+                            <input type="number" id="height" placeholder="Keep original" class="form-control" min="1">
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="option-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="grayscale">
+                                <span>⚫ Convert to Grayscale</span>
+                            </label>
+                        </div>
+
+                        <!-- Rotation -->
+                        <div class="option-group">
+                            <label for="rotation">🔄 Rotation</label>
+                            <select id="rotation" class="form-control">
+                                <option value="0">No Rotation</option>
+                                <option value="90">90° Clockwise</option>
+                                <option value="180">180°</option>
+                                <option value="270">270° Clockwise</option>
+                            </select>
+                        </div>
+
+                        <!-- Brightness -->
+                        <div class="option-group">
+                            <label for="brightness">☀️ Brightness</label>
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <input type="range" id="brightness" min="0.1" max="2" value="1" step="0.1" class="form-range" style="flex: 1;">
+                                <span class="range-value" id="brightness-value">1.0</span>
+                            </div>
+                        </div>
+
+                        <!-- Contrast -->
+                        <div class="option-group">
+                            <label for="contrast">🎚️ Contrast</label>
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <input type="range" id="contrast" min="0.1" max="2" value="1" step="0.1" class="form-range" style="flex: 1;">
+                                <span class="range-value" id="contrast-value">1.0</span>
+                            </div>
+                        </div>
+
+                        <!-- Blur -->
+                        <div class="option-group">
+                            <label for="blur">🌫️ Blur Radius</label>
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <input type="range" id="blur" min="0" max="10" value="0" step="0.5" class="form-range" style="flex: 1;">
+                                <span class="range-value" id="blur-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button id="reset-options" class="btn btn-secondary">🔄 Reset Options</button>
+                        <button id="convert-btn" class="btn btn-primary">✨ Convert Image</button>
+                    </div>
+                </section>
+
+                <!-- Progress Section -->
+                <section class="progress-section" id="progress-section" style="display: none;">
+                    <h3>📊 Processing Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">0%</div>
+                    <div class="progress-status" id="progress-status">Preparing...</div>
+                </section>
+
+                <!-- Results Section -->
+                <section class="results-section" id="results-section" style="display: none;">
+                    <h2>✅ Conversion Complete!</h2>
+                    
+                    <div class="results-grid">
+                        <!-- Original Image Info -->
+                        <div class="result-card">
+                            <h3>📸 Original Image</h3>
+                            <div class="image-info" id="original-info">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Converted Image Info -->
+                        <div class="result-card">
+                            <h3>🎨 Converted Image</h3>
+                            <div class="image-info" id="converted-info">
+                                <!-- Populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="image-preview-container" id="image-preview">
+                        <!-- Populated by JavaScript -->
+                    </div>
+
+                    <!-- Download Section -->
+                    <div class="download-section">
+                        <button id="download-btn" class="btn btn-download">📥 Download Image</button>
+                        <button id="convert-another" class="btn btn-secondary">🔄 Convert Another</button>
+                    </div>
+                </section>
+
+                <!-- Error Messages -->
+                <div id="error-message" class="error-message" style="display: none;">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text"></span>
+                    <button class="error-close" onclick="hideError()" type="button" aria-label="Close error message">×</button>
+                </div>
+
+                <!-- Success Messages -->
+                <div id="success-message" class="success-message" style="display: none;">
+                    <span class="success-icon">✅</span>
+                    <span class="success-text"></span>
+                    <button class="success-close" onclick="hideSuccess()" type="button" aria-label="Close success message">×</button>
+                </div>
+
+                <!-- Warning Messages -->
+                <div id="warning-message" class="warning-message" style="display: none;">
+                    <span class="warning-icon">⚠️</span>
+                    <span class="warning-text"></span>
+                    <button class="warning-close" onclick="hideWarning()" type="button" aria-label="Close warning message">×</button>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>&copy; 2024 ImageCraft. Powered by Flask, Pillow & Modern Web Tech</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
